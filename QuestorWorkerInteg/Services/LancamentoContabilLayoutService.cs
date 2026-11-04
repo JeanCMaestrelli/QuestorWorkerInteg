@@ -46,9 +46,10 @@ public sealed class LancamentoContabilLayoutService
             throw new InvalidOperationException("LimiteLancamentosPorExecucao deve ser zero (sem limite) ou positivo.");
         }
 
+        //###### voltar para o filtro original quando a Questão do Questor estiver resolvida
         var lancamentos = await _context.AppTLancamentoContabils
             .AsNoTracking()
-            .Where(x => x.ExcTeknisa == false && x.IntQuestor == false)
+            .Where(x => x.ExcTeknisa == true && x.IntQuestor == false)
             .ToListAsync(cancellationToken);
 
         var inconsistencias = new List<string>();
@@ -340,11 +341,12 @@ public sealed class LancamentoContabilLayoutService
             new UTF8Encoding(false),
             cancellationToken);
 
+        var totalLancamentos = (lancamentosGerados + inconsistencias.Count);
         var relatorio = new
         {
             geradoEm = DateTime.Now,
             limiteLancamentosPorExecucao = limite,
-
+            totalLancamentos,
             lancamentosGerados,
             rateiosGerados,
             lancamentosIgnorados,

@@ -29,6 +29,12 @@ var builder = Host.CreateDefaultBuilder(args)
     .UseWindowsService()
     .ConfigureLogging(logging => logging.ClearProviders())
     .UseSerilog()
+    .ConfigureAppConfiguration((context, configuration) =>
+    {
+        configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
+        configuration.AddEnvironmentVariables();
+        if (args.Length > 0) configuration.AddCommandLine(args);
+    })
     .ConfigureServices((context, services) =>
     {
 
@@ -42,12 +48,15 @@ var builder = Host.CreateDefaultBuilder(args)
         services.AddHostedService<Worker>();
         services.AddSingleton<SchedulerQuestor>();
         services.AddSingleton<SchedulerLancamentosContabeis>();
+        services.AddSingleton<SchedulerExclusaoLancamentosContabeis>();
         services.AddSingleton<ApiMethods>();
         services.AddScoped<JobIntegration>();
         services.AddScoped<JobLancamentoContabil>();
+        services.AddScoped<JobExclusaoLancamentoContabil>();
         services.AddScoped<LancamentoContabilLayoutService>();
         services.AddScoped<ContaContabilRepository>();
         services.AddScoped<ILancamentoContabilRepository, LancamentoContabilRepository>();
+        services.AddScoped<IExclusaoLancamentoContabilRepository, ExclusaoLancamentoContabilRepository>();
         services.Configure<LoginQuestorSettings>(context.Configuration.GetSection("LoginQuestor"));
         services.Configure<QuestorEndPoints>(context.Configuration.GetSection("QuestorEndPoints"));
 

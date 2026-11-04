@@ -51,7 +51,7 @@ public sealed class JobLancamentoContabil
         }
 
         var response = await _apiMethods.ImportarLancamentosContabeisAsync(resultado, codigoEmpresa, cancellationToken);
-         if (!response.IsOk)
+        if (!response.IsOk)
         {
             throw new InvalidOperationException("Falha ao importar lançamentos no Questor.");
         }

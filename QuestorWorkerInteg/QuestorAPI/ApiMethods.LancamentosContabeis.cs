@@ -142,7 +142,7 @@ public partial class ApiMethods
 
             await SalvarEstadoEnvioAsync(arquivoPendente, envio, CancellationToken.None);
 
-            return await ProcessarEnvioSalvoAsync(arquivos,envio, arquivoPendente, codigoEmpresa, cancellationToken);
+            return await ProcessarEnvioSalvoAsync(envio, arquivoPendente, codigoEmpresa, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -207,8 +207,8 @@ public partial class ApiMethods
         return await _httpClient.SendAsync(request, cancellationToken);
     }
 
-    private async Task<ResponseDto> ProcessarEnvioSalvoAsync(LancamentoContabilLayoutGenerationResult arquivos,
-        LancamentoContabilEnvioDto envio, string arquivoPendente, string codigoEmpresa, CancellationToken cancellationToken)
+    private async Task<ResponseDto> ProcessarEnvioSalvoAsync(LancamentoContabilEnvioDto envio, 
+        string arquivoPendente, string codigoEmpresa, CancellationToken cancellationToken)
     {
         var raw = await File.ReadAllTextAsync(envio.ArquivoResposta, cancellationToken);
 
@@ -250,7 +250,8 @@ public partial class ApiMethods
         ArquivarEnvio(envio, arquivoPendente, erros.Length == 0 ? "CONCLUIDO" : "CONCLUIDO_COM_ERROS");
 
         _logger.LogInformation("{total} Processados, {Integrados} Integrados, {Erros} Recusados, {Atualizados} Registros Atualizados.",
-            (arquivos.LancamentosGerados+ arquivos.LancamentosIgnorados), retornos.Count(x => x.Completo), erros.Length, atualizados);
+            (retornos.Count(x => x.Completo)+erros.Length), 
+            retornos.Count(x => x.Completo), erros.Length, atualizados);
 
         return new ResponseDto 
         { 

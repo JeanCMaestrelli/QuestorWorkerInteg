@@ -1,6 +1,10 @@
 **/.classpath
 **/.dockerignore
 **/.env
+**/appsettings.Local.json
+**/outbox
+**/logs
+**/tmp
 **/.git
 **/.gitignore
 **/.project

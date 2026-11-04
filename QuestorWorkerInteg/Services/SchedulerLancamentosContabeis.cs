@@ -15,6 +15,8 @@ public sealed class SchedulerLancamentosContabeis : IDisposable
     private bool _jobRunning;
     private bool _started;
     private bool _disposed;
+    private bool _stopping;
+    private Task _runningTask = Task.CompletedTask;
     private CancellationToken _stoppingToken;
 
     public SchedulerLancamentosContabeis(
@@ -37,7 +39,7 @@ public sealed class SchedulerLancamentosContabeis : IDisposable
     {
         lock (_lock)
         {
-            if (_started || _disposed)
+            if (_started || _disposed || _stopping || stoppingToken.IsCancellationRequested)
             {
                 return;
             }
@@ -48,19 +50,40 @@ public sealed class SchedulerLancamentosContabeis : IDisposable
             _timer.Elapsed += TimerElapsed;
             _timer.Start();
             _started = true;
+            _runningTask = Task.Run(ExecuteScheduledTaskAsync);
         }
 
         _logger.LogInformation("Agendamento de lançamentos contábeis iniciado.");
         _logger.LogInformation("Próxima execução: {NextRun}.",_nextRun);
 
-        _ = ExecuteScheduledTaskAsync();
+    }
+
+    public async Task StopAsync(CancellationToken cancellationToken = default)
+    {
+        Task runningTask;
+        lock (_lock)
+        {
+            _stopping = true;
+            if (!_disposed)
+            {
+                _timer.Stop();
+            }
+            runningTask = _runningTask;
+        }
+
+        if (!runningTask.IsCompleted)
+        {
+            _logger.LogInformation("Aguardando a importação em andamento finalizar para encerrar o worker.");
+        }
+
+        await runningTask.WaitAsync(cancellationToken);
     }
 
     private void TimerElapsed(object? sender, ElapsedEventArgs e)
     {
         lock (_lock)
         {
-            if (_disposed || DateTime.Now < _nextRun)
+            if (_disposed || _stopping || _stoppingToken.IsCancellationRequested || DateTime.Now < _nextRun)
             {
                 return;
             }
@@ -74,9 +97,8 @@ public sealed class SchedulerLancamentosContabeis : IDisposable
 
             _jobRunning = true;
             _nextRun = _schedule.GetNextOccurrence(DateTime.Now);
+            _runningTask = Task.Run(ExecuteScheduledTaskAsync);
         }
-
-        _ = ExecuteScheduledTaskAsync();
     }
 
     private async Task ExecuteScheduledTaskAsync()
@@ -104,7 +126,7 @@ public sealed class SchedulerLancamentosContabeis : IDisposable
             {
                 _jobRunning = false;
             }
-            _logger.LogInformation("Importação de lançamentos concluída. Próxima execução: {NextRun}.", _nextRun);
+            _logger.LogInformation("Importação finalizada");
         }
     }
 

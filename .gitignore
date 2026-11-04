@@ -6,3 +6,5 @@
 **/tmp/
 *.csproj.user
 *.Backup.tmp
+**/appsettings.Local.json
+**/.env

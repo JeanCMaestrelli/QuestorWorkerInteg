@@ -16,6 +16,7 @@ namespace QuestorWorkerInteg.DTOs
         public string? BaseUrl { get; set; }
         public string? LogonUrl { get; set; }
         public string? ImportacaoUrl { get; set; }
+        public string? ExclusaoUrl { get; set; }
         public string? ContaContabilUrl { get; set; }
         public string? DisplayLength { get; set; }
     }
