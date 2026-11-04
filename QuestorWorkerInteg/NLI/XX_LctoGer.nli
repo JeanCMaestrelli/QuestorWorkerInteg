@@ -1,0 +1,99 @@
+object TnItemImportacao
+  Delimitador = '"'
+  DMClassName = 'TnCtbDMLctoGer'
+  EhVariavel = True
+  FormatoData = 'DD/MM/YYYY'
+  IdentificadorRegistro = 'XX'
+  NaoIgnorarLookup = False
+  Separador = ';'
+  SeparadorDecimal = ','
+  SohExportarSeTiverDetalhe = False
+  TamanhoRegistro = 83
+  Indice = 'CODIGOEMPRESA;CHAVELCTOCTB;CODIGOCENTROCUSTO;NATURLCTOCTB'
+  object TnCursorLayoutField
+    FieldName = 'CODIGOEMPRESA'
+    PosicaoInicio = 2
+    Tamanho = 5
+    Precisao = 0
+    Coluna = 0
+    Tipo = itMaster
+    ValorFixo = 'LctoCtb.CodigoEmpresa'
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'CHAVELCTOCTB'
+    PosicaoInicio = 7
+    Tamanho = 11
+    Precisao = 0
+    Coluna = 0
+    Tipo = itMaster
+    ValorFixo = 'LctoCtb.CHAVELCTOCTB'
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'CODIGOCENTROCUSTO'
+    PosicaoInicio = 18
+    Tamanho = 11
+    Precisao = 0
+    Coluna = 3
+    Tipo = itCampo
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'NATURLCTOCTB'
+    PosicaoInicio = 29
+    Tamanho = 2
+    Precisao = 0
+    Coluna = 2
+    Tipo = itCampo
+    ConverterValores.Strings = (
+      'C=-1'
+      'D=1')
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'CONTACTB'
+    PosicaoInicio = 31
+    Tamanho = 11
+    Precisao = 0
+    Coluna = 4
+    Tipo = itEventoPreDefinido
+    ValorFixo = 'PegarContaCtbGer'
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'DATALCTOCTB'
+    PosicaoInicio = 42
+    Tamanho = 10
+    Precisao = 0
+    Coluna = 7
+    Tipo = itMaster
+    ValorFixo = 'LctoCtb.DATALCTOCTB'
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'VALORLCTOGERMOEDA'
+    PosicaoInicio = 52
+    Tamanho = 16
+    Precisao = 2
+    Coluna = 10
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'VALORLCTOGER'
+    PosicaoInicio = 52
+    Tamanho = 16
+    Precisao = 2
+    Coluna = 4
+    Tipo = itCampo
+  end
+  object TnCursorLayoutField
+    FieldName = 'ORIGEMDADO'
+    PosicaoInicio = 68
+    Tamanho = 2
+    Precisao = 0
+    Coluna = 9
+    Tipo = itIgnorar
+    ValorFixo = 'LCTOCTB.ORIGEMDADO'
+  end
+end

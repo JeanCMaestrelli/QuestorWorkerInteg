@@ -1,0 +1,255 @@
+object TnItemImportacao
+  Delimitador = '"'
+  DMClassName = 'TnCtbDMLctoCtb'
+  EhVariavel = True
+  FormatoData = 'DD/MM/YYYY'
+  IdentificadorRegistro = 'C'
+  NaoIgnorarLookup = False
+  Separador = ';'
+  SeparadorDecimal = ','
+  SohExportarSeTiverDetalhe = False
+  TamanhoRegistro = 587
+  Indice = 'CODIGOEMPRESA;TRANSCTB'
+  object TnCursorLayoutField
+    FieldName = 'CODIGOEMPRESA'
+    PosicaoInicio = 2
+    Tamanho = 5
+    Precisao = 0
+    Coluna = 2
+    Tipo = itEventoPreDefinido
+    ValorFixo = 'INSCRFEDERAL'
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'TRANSCTB'
+    PosicaoInicio = 7
+    Tamanho = 11
+    Precisao = 0
+    Coluna = 20
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'CHAVELCTOCTB'
+    PosicaoInicio = 7
+    Tamanho = 11
+    Precisao = 0
+    Coluna = 1
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'CODIGOLCTOPROG'
+    PosicaoInicio = 18
+    Tamanho = 5
+    Precisao = 0
+    Coluna = 21
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'CODIGOESTAB'
+    PosicaoInicio = 18
+    Tamanho = 5
+    Precisao = 0
+    Coluna = 2
+    Tipo = itEventoPreDefinido
+    ValorFixo = 'INSCRFEDERAL'
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'CODIGOLOTECTB'
+    PosicaoInicio = 23
+    Tamanho = 7
+    Precisao = 0
+    Coluna = 4
+    Tipo = itCampo
+    ConverterValores.Strings = (
+      '=~'
+      ' =~')
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'DATALCTOCTB'
+    PosicaoInicio = 30
+    Tamanho = 10
+    Precisao = 0
+    Coluna = 3
+    Tipo = itCampo
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'TIPOLANCAMENTO'
+    PosicaoInicio = 40
+    Tamanho = 2
+    Precisao = 0
+    Coluna = 22
+    Tipo = itValorFixo
+    ValorFixo = 'LN'
+    ConverterValores.Strings = (
+      '~=LN'
+      '=LN')
+  end
+  object TnCursorLayoutField
+    FieldName = 'NUMERODCTO'
+    PosicaoInicio = 40
+    Tamanho = 10
+    Precisao = 0
+    Coluna = 5
+    Tipo = itCampo
+    ConverterValores.Strings = (
+      '=~'
+      ' =~')
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'CODIGOORIGLCTOCTB'
+    PosicaoInicio = 50
+    Tamanho = 2
+    Precisao = 0
+    Coluna = 13
+    Tipo = itValorFixo
+    ValorFixo = 'QS'
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'CONTACTBDEB'
+    PosicaoInicio = 52
+    Tamanho = 11
+    Precisao = 0
+    Coluna = 6
+    Tipo = itEventoPreDefinido
+    ValorFixo = 'PegaContaCtbERP'
+    ConverterValores.Strings = (
+      '~=0')
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'DESCRCONTACTBDEB'
+    PosicaoInicio = 429
+    Tamanho = 50
+    Precisao = 0
+    Coluna = 7
+    Tipo = itEventoPreDefinido
+    ValorFixo = 'PegaDescricaoContaCtbERP'
+  end
+  object TnCursorLayoutField
+    FieldName = 'CONTACTBCRED'
+    PosicaoInicio = 63
+    Tamanho = 11
+    Precisao = 0
+    Coluna = 8
+    Tipo = itEventoPreDefinido
+    ValorFixo = 'PegaContaCtbERP'
+    ConverterValores.Strings = (
+      '~=0')
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'DESCRCONTACTBCRED'
+    PosicaoInicio = 479
+    Tamanho = 50
+    Precisao = 0
+    Coluna = 9
+    Tipo = itEventoPreDefinido
+    ValorFixo = 'PegaDescricaoContaCtbERP'
+  end
+  object TnCursorLayoutField
+    FieldName = 'CODIGOHISTCTB'
+    PosicaoInicio = 74
+    Tamanho = 5
+    Precisao = 0
+    Coluna = 11
+    Tipo = itEventoPreDefinido
+    ValorFixo = 'PegaHistoricoCTB'
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'COMPLHIST'
+    PosicaoInicio = 79
+    Tamanho = 300
+    Precisao = 0
+    Coluna = 12
+    Tipo = itCampo
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'COTACAOMOEDA'
+    PosicaoInicio = 379
+    Tamanho = 17
+    Precisao = 8
+    Coluna = 23
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'VALORLCTOMOEDA'
+    PosicaoInicio = 396
+    Tamanho = 16
+    Precisao = 2
+    Coluna = 24
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'VALORLCTOCTB'
+    PosicaoInicio = 379
+    Tamanho = 16
+    Precisao = 2
+    Coluna = 10
+    Tipo = itCampo
+    IgnorarSeDuplicado = True
+  end
+  object TnCursorLayoutField
+    FieldName = 'LCTOCONCILDEB'
+    PosicaoInicio = 395
+    Tamanho = 1
+    Precisao = 0
+    Coluna = 14
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'LCTOCONCILCRED'
+    PosicaoInicio = 396
+    Tamanho = 1
+    Precisao = 0
+    Coluna = 15
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'CODIGOUSUARIO'
+    PosicaoInicio = 397
+    Tamanho = 5
+    Precisao = 0
+    Coluna = 16
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'DATAHORALCTOCTB'
+    PosicaoInicio = 397
+    Tamanho = 19
+    Precisao = 0
+    Coluna = 17
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'CHAVEORIGEM'
+    PosicaoInicio = 397
+    Tamanho = 25
+    Precisao = 0
+    Coluna = 18
+    Tipo = itIgnorar
+  end
+  object TnCursorLayoutField
+    FieldName = 'ORIGEMDADO'
+    PosicaoInicio = 422
+    Tamanho = 2
+    Precisao = 0
+    Coluna = 19
+    Tipo = itValorFixo
+    ValorFixo = '3'
+  end
+  object TnCursorLayoutField
+    FieldName = 'CODIGOESTABORI'
+    PosicaoInicio = 424
+    Tamanho = 5
+    Precisao = 0
+    Coluna = 25
+    Tipo = itIgnorar
+  end
+end
