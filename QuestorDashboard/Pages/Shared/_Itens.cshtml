@@ -1,0 +1,8 @@
+@model IReadOnlyList<ItemResumo>
+<div class="table-scroll"><table><thead><tr><th>Lançamento / origem</th><th>Lote / linha</th><th>Filial</th><th>ID Questor</th><th>Situação</th><th>Observação</th></tr></thead><tbody>
+@foreach (var i in Model)
+{
+<tr><td><strong class="mono">@(i.Lancamento ?? "Sem número")</strong><small class="hash" title="@i.HashChave">@i.HashChave</small></td><td><a asp-page="/Lotes/Detalhes" asp-route-id="@i.LoteId">#@i.LoteId</a><small>@(i.NumeroLinha > 0 ? $"Linha {i.NumeroLinha}" : "Não enviado") · @Apresentacao.Texto(i.Operacao)</small></td><td>@(i.Filial ?? "—")</td><td class="mono">@(i.IdQuestor ?? "—")</td><td><span class="badge @Apresentacao.Tom(i.Status)"><i></i>@Apresentacao.Texto(i.Status)</span></td><td class="error-cell">@(i.Erro ?? "—")</td></tr>
+}
+@if (Model.Count == 0) { <tr><td colspan="6"><div class="empty-state"><svg><use href="#i-list"/></svg><strong>Nenhum registro encontrado</strong><p>Ajuste os filtros para consultar outros lançamentos.</p></div></td></tr> }
+</tbody></table></div>

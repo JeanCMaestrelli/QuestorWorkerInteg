@@ -1,0 +1,11 @@
+@model QuestorDashboard.Pages.ConsultaPage
+<form method="get" class="filters">
+    <label>De<input type="date" asp-for="Filtro.Inicio" asp-format="{0:yyyy-MM-dd}" /></label>
+    <label>Até<input type="date" asp-for="Filtro.Fim" asp-format="{0:yyyy-MM-dd}" /></label>
+    <label>Operação<select asp-for="Filtro.Tipo"><option value="">Todas as operações</option><option value="IMPORTACAO">Importação</option><option value="EXCLUSAO">Exclusão</option></select></label>
+    @if (ViewData["Statuses"] is string[] statuses) {
+    <label>Situação<select asp-for="Filtro.Status"><option value="">Todas as situações</option>@foreach(var s in statuses) { <option value="@s">@Apresentacao.Texto(s)</option> }</select></label>
+    }
+    <label class="search-label">Buscar<input asp-for="Filtro.Busca" maxlength="100" placeholder="Lançamento, hash ou ID Questor" /></label>
+    <button class="button primary" type="submit">Aplicar filtros</button><a class="button ghost" href="@contato@example.invalid">Limpar</a>
+</form>

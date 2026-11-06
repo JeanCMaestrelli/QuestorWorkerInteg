@@ -1,0 +1,5 @@
+@model QuestorDashboard.Pages.ConsultaPage
+<div class="pagination"><span>@Model.Total.ToString("N0") registros <span class="muted">· Página @Model.Filtro.Pagina de @Model.Paginas</span></span><div>
+@if(Model.Filtro.Pagina > 1) { <a class="button compact" href="@Model.LinkPagina(Context.Request, Model.Filtro.Pagina - 1)">← Anterior</a> }
+@if(Model.Filtro.Pagina < Model.Paginas) { <a class="button compact" href="@Model.LinkPagina(Context.Request, Model.Filtro.Pagina + 1)">Próxima →</a> }
+</div></div>

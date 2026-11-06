@@ -1,59 +1,36 @@
 using QuestorWorkerInteg.Services;
-using QuestorWorkerInteg.QuestorAPI;
 
 namespace QuestorWorkerInteg.Jobs;
 
 public sealed class JobLancamentoContabil
 {
-    private readonly LancamentoContabilLayoutService _layoutService;
-    private readonly ILogger<JobLancamentoContabil> _logger;
-    private readonly ApiMethods _apiMethods;
+    private readonly LancamentoContabilLayoutService _layout;
     private readonly IConfiguration _configuration;
+    private readonly IntegracaoBancoService _integracao;
+    private readonly IntegracaoContingenciaService _contingencia;
 
-    public JobLancamentoContabil(
-        LancamentoContabilLayoutService layoutService,
-        ApiMethods apiMethods,
-        IConfiguration configuration,
-        ILogger<JobLancamentoContabil> logger)
+    public JobLancamentoContabil(LancamentoContabilLayoutService layout, IConfiguration configuration,
+        IntegracaoBancoService integracao, IntegracaoContingenciaService contingencia)
     {
-        _layoutService = layoutService;
-        _apiMethods = apiMethods;
+        _layout = layout;
         _configuration = configuration;
-        _logger = logger;
+        _integracao = integracao;
+        _contingencia = contingencia;
     }
 
-    public async Task ExecuteAsync(CancellationToken cancellationToken = default)
+    public async Task ExecuteAsync(CancellationToken ct = default)
     {
-        var diretorio = _configuration["LancamentosContabeis:DiretorioSaida"] ?? "outbox/lancamentos";
-
-        diretorio = Path.IsPathRooted(diretorio) ? diretorio : Path.Combine(AppContext.BaseDirectory, diretorio);
-
-        var codigoEmpresa = _configuration["LancamentosContabeis:CodigoEmpresaQuestor"]
-            ?? throw new InvalidOperationException("LancamentosContabeis:CodigoEmpresaQuestor não foi configurado.");
-
-        if (await _apiMethods.RetomarEnvioLancamentosAsync(diretorio, codigoEmpresa, cancellationToken))
+        try
         {
-            return;
+            var empresa = _configuration["LancamentosContabeis:CodigoEmpresaQuestor"]
+                ?? throw new InvalidOperationException("Empresa Questor não configurada.");
+            await _integracao.ImportarAsync(_layout, empresa, ct);
         }
-
-        var resultado = await _layoutService.PrepararArquivoAsync(cancellationToken);
-
-        _logger.LogInformation("Total do Lote: {total}, Lançamentos: {Lancamentos}, rateios: {Rateios}, inconsistências: {Inconsistencias}",
-            (resultado.LancamentosGerados+ resultado.Inconsistencias),
-            resultado.LancamentosGerados,
-            resultado.RateiosGerados,
-            resultado.Inconsistencias);
-
-        if (resultado.LancamentosGerados == 0)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex) when (ex is not IntegracaoLoteException)
         {
-            _logger.LogInformation("Nenhum registro contábil apto para envio nesta execução.");
-            return;
-        }
-
-        var response = await _apiMethods.ImportarLancamentosContabeisAsync(resultado, codigoEmpresa, cancellationToken);
-        if (!response.IsOk)
-        {
-            throw new InvalidOperationException("Falha ao importar lançamentos no Questor.");
+            await _contingencia.RegistrarErroAsync("IMPORTACAO", ex);
+            throw;
         }
     }
 }

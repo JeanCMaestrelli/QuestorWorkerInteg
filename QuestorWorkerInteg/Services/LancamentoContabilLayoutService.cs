@@ -4,40 +4,23 @@ using QuestorWorkerInteg.Context;
 using QuestorWorkerInteg.DTOs;
 using QuestorWorkerInteg.Models;
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace QuestorWorkerInteg.Services;
-
-public sealed record LancamentoContabilLayoutGenerationResult(
-    string DataFilePath,
-    string ImportBodyFilePath,
-    string ValidationFilePath,
-    int LancamentosGerados,
-    int RateiosGerados,
-    int LancamentosIgnorados,
-    int Inconsistencias)
-{
-    public string CorrelationFilePath { get; init; } = string.Empty;
-}
 
 public sealed class LancamentoContabilLayoutService
 {
     private readonly ApiTeknisaDbContext _context;
     private readonly IConfiguration _configuration;
-    private readonly ILogger<LancamentoContabilLayoutService> _logger;
 
     public LancamentoContabilLayoutService(
         ApiTeknisaDbContext context,
-        IConfiguration configuration,
-        ILogger<LancamentoContabilLayoutService> logger)
+        IConfiguration configuration)
     {
         _context = context;
         _configuration = configuration;
-        _logger = logger;
     }
 
-    public async Task<LancamentoContabilLayoutGenerationResult> PrepararArquivoAsync(
+    public async Task<LancamentoContabilLoteDto> PrepararLoteAsync(
         CancellationToken cancellationToken = default)
     {
         var limite = _configuration.GetValue<int>("LancamentosContabeis:LimiteLancamentosPorExecucao", 1);
@@ -46,18 +29,27 @@ public sealed class LancamentoContabilLayoutService
             throw new InvalidOperationException("LimiteLancamentosPorExecucao deve ser zero (sem limite) ou positivo.");
         }
 
-        //###### voltar para o filtro original quando a Questão do Questor estiver resolvida
         var lancamentos = await _context.AppTLancamentoContabils
             .AsNoTracking()
-            .Where(x => x.ExcTeknisa == true && x.IntQuestor == false)
+            .Where(x => x.ExcTeknisa == false && x.IntQuestor == false && x.DtLancCont >= DateOnly
+            .FromDateTime(DateTime.ParseExact("30-12-2026", "dd-MM-yyyy", CultureInfo.InvariantCulture)))
             .ToListAsync(cancellationToken);
 
         var inconsistencias = new List<string>();
         var linhasDados = new List<string>();
-        var linhasOrigem = new List<LancamentoContabilLinhaOrigemDto>();
         var lancamentosGerados = 0;
         var rateiosGerados = 0;
         var lancamentosIgnorados = 0;
+        var itensControle = new List<IntegracaoItem>();
+        void RegistrarItem(AppTLancamentoContabil registro, string status, int linha, string? erro = null)
+        {
+            itensControle.Add(new IntegracaoItem
+            {
+                HashChave = registro.HashChave ?? $"SEM_CHAVE_{Guid.NewGuid():N}",
+                NumeroLinha = linha, CdFilial = registro.CdFilial, NrLancCont = registro.NrLancCont,
+                IdQuestor = registro.IdQuestor, Status = status, Erro = erro
+            });
+        }
 
 
         var registrosComChave = lancamentos
@@ -66,9 +58,9 @@ public sealed class LancamentoContabilLayoutService
 
         foreach (var registro in lancamentos.Except(registrosComChave))
         {
-            //trata os registros selecionados na linha 49 e verifica os que nao tem codigo filial nr lancamento contabil
             inconsistencias.Add($"Registro sem CdFilial ou NrLancCont (HashChave={registro.HashChave}).");
             lancamentosIgnorados++;
+            RegistrarItem(registro, "INVALIDO", 0, "Registro sem CdFilial ou NrLancCont.");
         }
 
         var filiaisCodigos = registrosComChave.Select(x => x.CdFilial!).Distinct().ToArray();
@@ -155,6 +147,7 @@ public sealed class LancamentoContabilLayoutService
             {
                 inconsistencias.Add($"{identificacao}: {motivo}");
                 lancamentosIgnorados++;
+                RegistrarItem(registro, "INVALIDO", 0, motivo);
             }
 
             var natureza = NormalizarNatureza(registro.IdTipoLanc);
@@ -236,15 +229,7 @@ public sealed class LancamentoContabilLayoutService
                 natureza == "C" ? conta?.NmContCtbl : null,
                 Math.Abs(registro.VlLancamento.Value), PrefixarQuestor(registro.CdHistPadr), complemento);
 
-            linhasOrigem.Add(new LancamentoContabilLinhaOrigemDto
-            {
-                NumeroLinha = linhasDados.Count + 1,
-                CdFilial = registro.CdFilial!,
-                NrLancCont = registro.NrLancCont!,
-                LinhaDados = linhaContabil,
-                HashChave = registro.HashChave
-            });
-
+            RegistrarItem(registro, "PENDENTE", linhasDados.Count + 1);
             linhasDados.Add(linhaContabil);
 
             foreach (var rateio in rateiosDaLinha)
@@ -259,15 +244,6 @@ public sealed class LancamentoContabilLayoutService
 
             if (limite > 0 && lancamentosGerados >= limite) break;
         }
-        //Fim foreach
-
-        var diretorioConfigurado = _configuration["LancamentosContabeis:DiretorioSaida"] ?? "outbox/lancamentos";
-
-        var diretorioSaida = Path.IsPathRooted(diretorioConfigurado)
-            ? diretorioConfigurado
-            : Path.Combine(AppContext.BaseDirectory, diretorioConfigurado);
-
-        Directory.CreateDirectory(diretorioSaida);
 
         var diretorioNliConfigurado = _configuration["LancamentosContabeis:DiretorioNli"] ?? "NLI";
 
@@ -289,17 +265,6 @@ public sealed class LancamentoContabilLayoutService
 
         var conteudoLayoutRateio = await File.ReadAllTextAsync(caminhoLayoutRateio, cancellationToken);
 
-        var identificador = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture)
-            + "_" + Guid.NewGuid().ToString("N")[..8];
-
-        var arquivoDados = Path.Combine(diretorioSaida, $"lancamentos_{identificador}.txt");
-
-        var arquivoBodyImportacao = Path.Combine(diretorioSaida, $"lancamentos_{identificador}_body.json");
-
-        var arquivoValidacao = Path.Combine(diretorioSaida, $"lancamentos_{identificador}_validacao.json");
-
-        var arquivoCorrelacao = Path.Combine(diretorioSaida, $"lancamentos_{identificador}_correlacao.json");
-
         var dados = linhasDados.Count == 0 ? string.Empty : string.Join("\r\n", linhasDados) + "\r\n";
 
         var bodyImportacao = new
@@ -317,65 +282,18 @@ public sealed class LancamentoContabilLayoutService
 
         var jsonBodyImportacao = JsonConvert.SerializeObject(bodyImportacao, Formatting.Indented);
 
-        var correlacao = new LancamentoContabilCorrelacaoDto
+        var validacaoJson = JsonConvert.SerializeObject(new
         {
-            HashDadosSha256 = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dados))),
-            Linhas = linhasOrigem
-        };
+            geradoEm = DateTime.Now, limiteLancamentosPorExecucao = limite,
+            totalLancamentos = lancamentosGerados + inconsistencias.Count,
+            lancamentosGerados, rateiosGerados, lancamentosIgnorados, inconsistencias
+        }, Formatting.Indented);
 
-        await File.WriteAllTextAsync(
-            arquivoCorrelacao,
-            JsonConvert.SerializeObject(correlacao, Formatting.Indented),
-            new UTF8Encoding(false),
-            cancellationToken);
-
-        await File.WriteAllTextAsync(
-            arquivoDados,
-            dados,
-            new UTF8Encoding(false),
-            cancellationToken);
-
-        await File.WriteAllTextAsync(
-            arquivoBodyImportacao,
-            jsonBodyImportacao,
-            new UTF8Encoding(false),
-            cancellationToken);
-
-        var totalLancamentos = (lancamentosGerados + inconsistencias.Count);
-        var relatorio = new
+        return new LancamentoContabilLoteDto(lancamentosGerados, rateiosGerados, inconsistencias.Count)
         {
-            geradoEm = DateTime.Now,
-            limiteLancamentosPorExecucao = limite,
-            totalLancamentos,
-            lancamentosGerados,
-            rateiosGerados,
-            lancamentosIgnorados,
-            inconsistencias
-        };
-
-        await File.WriteAllTextAsync(
-            arquivoValidacao,
-            JsonConvert.SerializeObject(relatorio, Formatting.Indented),
-            new UTF8Encoding(false),
-            cancellationToken);
-
-        /*_logger.LogInformation(
-            "Json de envio preparado: {Lancamentos} linhas C, {Rateios} linhas XX, {Ignorados} lançamentos ignorados, {Inconsistencias} inconsistências.",
-            lancamentosGerados,
-            rateiosGerados,
-            lancamentosIgnorados,
-            inconsistencias.Count);*/
-
-        return new LancamentoContabilLayoutGenerationResult(
-            arquivoDados,
-            arquivoBodyImportacao,
-            arquivoValidacao,
-            lancamentosGerados,
-            rateiosGerados,
-            lancamentosIgnorados,
-            inconsistencias.Count)
-        {
-            CorrelationFilePath = arquivoCorrelacao
+            BodyImportacaoJson = jsonBodyImportacao,
+            ValidacaoJson = validacaoJson,
+            ItensControle = itensControle
         };
     }
 

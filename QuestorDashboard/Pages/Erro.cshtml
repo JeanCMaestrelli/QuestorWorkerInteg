@@ -1,0 +1,4 @@
+@page
+@model ErroModel
+@{ ViewData["Title"] = "Consulta indisponível"; }
+<section class="panel error-page"><span class="metric-icon amber"><svg><use href="#i-alert"/></svg></span><p class="eyebrow">NÃO FOI POSSÍVEL CONCLUIR</p><h1>Os dados estão indisponíveis.</h1><p>Ocorreu uma falha ao consultar ou salvar as informações. Tente novamente em instantes.<br />Se o problema continuar, informe o identificador abaixo ao suporte.</p><code>@Model.Identificador</code><a class="button primary" asp-page="/Index">Voltar à visão geral</a></section>

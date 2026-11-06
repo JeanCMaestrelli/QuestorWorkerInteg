@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.4" />
+    <!-- Compartilha somente os modelos e o mapeamento. Não referencia nem inicia o Worker. -->
+    <Compile Include="../QuestorWorkerInteg/Models/*.cs" Link="Data/Models/%(Filename)%(Extension)" />
+    <Compile Include="../QuestorWorkerInteg/Context/ApiTeknisaDbContext*.cs"
+             Exclude="../QuestorWorkerInteg/Context/ApiTeknisaDbContextFactory.cs"
+             Link="Data/Context/%(Filename)%(Extension)" />
+    <Content Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+</Project>

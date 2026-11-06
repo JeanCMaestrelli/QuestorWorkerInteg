@@ -1,0 +1,8 @@
+@model IReadOnlyList<LoteResumo>
+<div class="table-scroll"><table><thead><tr><th>Lote / operação</th><th>Criado em</th><th>Situação</th><th class="numeric">Integrados</th><th class="numeric">Inconsistências</th><th><span class="sr-only">Detalhes</span></th></tr></thead><tbody>
+@foreach (var l in Model)
+{
+<tr><td><a class="row-link" asp-page="/Lotes/Detalhes" asp-route-id="@l.Id"><span class="table-icon @(l.Tipo == "EXCLUSAO" ? "purple" : "")"><svg><use href="#i-layers"/></svg></span><span><strong>Lote #@l.Id</strong><small>@Apresentacao.Texto(l.Tipo)</small></span></a></td><td>@l.CriadoEm.ToString("dd/MM/yyyy")<small>@l.CriadoEm.ToString("HH:mm:ss")</small></td><td><span class="badge @Apresentacao.Tom(l.Status)"><i></i>@Apresentacao.Texto(l.Status)</span></td><td class="numeric"><strong>@l.Integrados.ToString("N0")</strong><small>de @l.Lancamentos.ToString("N0") gerados</small></td><td class="numeric @(l.Inconsistencias > 0 ? "text-warning" : "muted")">@l.Inconsistencias.ToString("N0")</td><td><a class="icon-button" asp-page="/Lotes/Detalhes" asp-route-id="@l.Id" aria-label="Detalhes do lote @l.Id"><svg><use href="#i-arrow"/></svg></a></td></tr>
+}
+@if (Model.Count == 0) { <tr><td colspan="6"><div class="empty-state"><svg><use href="#i-layers"/></svg><strong>Nenhum lote neste período</strong><p>Os lotes aparecerão aqui após a execução do Worker. Experimente ajustar os filtros.</p></div></td></tr> }
+</tbody></table></div>

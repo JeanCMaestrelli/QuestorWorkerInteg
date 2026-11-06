@@ -20,6 +20,9 @@ public static class QuestorImportacaoRetornoParser
             throw new InvalidOperationException("Resposta sem um único resultado contábil válido.");
         }
 
+        correlacao.ValidarDados(dadosEnviados);
+        var origensPorLinha = correlacao.Linhas.ToDictionary(x => x.NumeroLinha);
+
         var dados = dadosEnviados.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
         if (dados.Count(x => x.StartsWith("C;", StringComparison.Ordinal)) != correlacao.Linhas.Count)
         {
@@ -29,7 +32,8 @@ public static class QuestorImportacaoRetornoParser
         var retornos = new Dictionary<int, LancamentoContabilRetornoDto>();
         foreach (var linha in mestres[0].Linhas!)
         {
-            var origem = correlacao.ObterOrigem(dadosEnviados, linha.Linha);
+            if (!int.TryParse(linha.Linha, out var numeroLinha) || !origensPorLinha.TryGetValue(numeroLinha, out var origem))
+                throw new InvalidOperationException($"A linha {linha.Linha} não possui uma origem contábil no lote.");
             var possuiChave = linha.TryObterChaveContabil(out var empresa, out var idQuestor);
             if (possuiChave && empresa != codigoEmpresaEsperado)
             {

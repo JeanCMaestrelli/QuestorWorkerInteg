@@ -13,6 +13,13 @@ com Entity Framework Core, MySQL, NCrontab e Serilog.
 - Agendas independentes de importação e exclusão.
 - Preservação de respostas e controle de operações pendentes para retomada.
 
+## Dashboard web
+
+O projeto `QuestorDashboard` é uma aplicação Razor Pages independente do Worker,
+com monitoramento dos lotes, lançamentos, exclusões e cadastro de de/para.
+Consultar [configuração, acesso e publicação no IIS](QuestorDashboard/README.md).
+Publicar e executar cada projeto separadamente. Iniciar o Dashboard não inicia os jobs.
+
 ## Configuração local
 
 O `appsettings.json` versionado contém as configurações da aplicação sem credenciais.
@@ -65,9 +72,11 @@ Não aplicar migrations sem conferir o banco de destino e o histórico existente
 
 ## Documentação
 
-- [Manual da integração](documentacao/Manual_Integracao_Teknisa_Questor.pdf)
+- [Manual inicial da integração com arquivos](documentacao/Manual_Integracao_Teknisa_Questor.pdf)
 - [Fluxo de importação](QuestorWorkerInteg/IMPORTACAO_CONTABIL.md)
 - [Fluxo de exclusão](QuestorWorkerInteg/EXCLUSAO_CONTABIL.md)
+- [Controle em tabelas e contingência](QuestorWorkerInteg/CONTROLE_INTEGRACAO.md)
 
 Logs, outbox, configurações locais e arquivos de build não são versionados.
-Os marcadores pendentes devem ser preservados até o resultado ser conciliado.
+O controle utiliza somente o banco. A outbox guarda erros e contingências;
+tentativas com resultado incerto devem ser conciliadas antes de liberar um novo envio.

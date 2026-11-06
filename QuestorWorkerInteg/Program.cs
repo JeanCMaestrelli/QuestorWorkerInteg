@@ -57,6 +57,9 @@ var builder = Host.CreateDefaultBuilder(args)
         services.AddScoped<ContaContabilRepository>();
         services.AddScoped<ILancamentoContabilRepository, LancamentoContabilRepository>();
         services.AddScoped<IExclusaoLancamentoContabilRepository, ExclusaoLancamentoContabilRepository>();
+        services.AddScoped<IntegracaoControleRepository>();
+        services.AddScoped<IntegracaoContingenciaService>();
+        services.AddScoped<IntegracaoBancoService>();
         services.Configure<LoginQuestorSettings>(context.Configuration.GetSection("LoginQuestor"));
         services.Configure<QuestorEndPoints>(context.Configuration.GetSection("QuestorEndPoints"));
 

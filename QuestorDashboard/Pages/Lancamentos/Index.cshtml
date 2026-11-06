@@ -1,0 +1,7 @@
+@page
+@model QuestorDashboard.Pages.Lancamentos.IndexModel
+@{ ViewData["Title"] = "Lançamentos"; ViewData["Statuses"] = new[] { "INTEGRADO", "EXCLUIDO", "INVALIDO", "RECUSADO", "PENDENTE", "INTERVENCAO" }; }
+<div class="page-heading"><div><p class="eyebrow">RASTREABILIDADE</p><h1>Olhe de perto cada lançamento<span class="accent">.</span></h1><p>Encontre a origem, a chave no Questor e o motivo de cada inconsistência.</p></div><button class="button" data-refresh><svg><use href="#i-refresh"/></svg>Atualizar</button></div>
+<partial name="_Filtros" model="Model" />
+<div class="notice info"><svg><use href="#i-list"/></svg><span>Esta consulta exibe ocorrências por lote. Um mesmo lançamento pode aparecer novamente em outra tentativa de integração.</span></div>
+<section class="panel"><div class="panel-heading"><h2>Registros da integração</h2><span class="badge neutral">@Model.Total.ToString("N0") ocorrências</span></div><partial name="_Itens" model="Model.Itens" /><partial name="_Paginacao" model="Model" /></section>

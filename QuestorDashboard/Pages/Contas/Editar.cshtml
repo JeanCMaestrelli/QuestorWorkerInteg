@@ -1,0 +1,14 @@
+@page "{codigo}"
+@model QuestorDashboard.Pages.Contas.EditarModel
+@{ ViewData["Title"] = "Editar relacionamento"; }
+<a class="back-link" asp-page="/Contas/Index">← Voltar às contas</a>
+<div class="page-heading"><div><p class="eyebrow">RELACIONAMENTO CONTÁBIL</p><h1>Uma origem. O destino certo<span class="accent">.</span></h1><p>Este relacionamento será aplicado às próximas integrações da conta.</p></div></div>
+<section class="panel editor-panel"><form method="post">
+<div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+<input type="hidden" asp-for="Codigo" /><input type="hidden" asp-for="IdEsperado" /><input type="hidden" asp-for="DestinoAnterior" />
+<div class="editor-origin"><span class="eyebrow">CONTA DE ORIGEM · TEKNISA</span><strong class="mono">@Model.Codigo</strong><span>@Model.NomeOrigem</span></div>
+<div class="editor-connector">↓</div>
+<div class="editor-destination"><span class="eyebrow">CONTA DE DESTINO · QUESTOR</span><label for="account-search">Buscar no plano de contas<input id="account-search" autocomplete="off" placeholder="Digite pelo menos 2 caracteres do código ou descrição" data-account-search data-url="@Url.Page("/Contas/Editar", "Contas", new { codigo = Model.Codigo })" aria-describedby="account-help" /></label><p id="account-help" class="fine-print">Digite para buscar e selecione um resultado. São exibidas até 30 contas da empresa configurada.</p><div data-account-results class="account-results" aria-live="polite"></div>
+<label asp-for="Destino">Código Questor selecionado</label><input asp-for="Destino" readonly class="selected-account mono" /><span asp-validation-for="Destino" class="text-danger"></span></div>
+<div class="editor-footer"><p>O de/para atual é global por conta Teknisa, conforme o modelo do integrador.</p><a class="button" asp-page="/Contas/Index">Cancelar</a><button class="button primary" type="submit">Salvar relacionamento <span>→</span></button></div>
+</form></section>

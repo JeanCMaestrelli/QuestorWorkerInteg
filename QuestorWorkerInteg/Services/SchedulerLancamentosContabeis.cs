@@ -116,9 +116,13 @@ public sealed class SchedulerLancamentosContabeis : IDisposable
         {
             _logger.LogInformation("Importação de lançamentos interrompida pelo encerramento do worker.");
         }
+        catch (IntegracaoLoteException ex)
+        {
+            _logger.LogError("Lote {Lote}, operação {Tipo}: {Erro}", ex.LoteId, ex.Tipo, ex.Message);
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex.GetBaseException().Message);
+            _logger.LogError("Falha na importação: {Erro}", ex.GetBaseException().Message);
         }
         finally
         {

@@ -60,7 +60,7 @@ namespace QuestorWorkerInteg
             }
 
             //_schedulerQuestor.Start();
-            //_schedulerLancamentosContabeis.Start(stoppingToken);
+            _schedulerLancamentosContabeis.Start(stoppingToken);
             _schedulerExclusaoLancamentosContabeis.Start(stoppingToken);
 
             try

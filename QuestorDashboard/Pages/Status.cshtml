@@ -1,0 +1,4 @@
+@page "{codigo:int}"
+@model StatusModel
+@{ ViewData["Title"] = "Acesso ao painel"; }
+<section class="panel error-page"><p class="eyebrow">HTTP @Model.Codigo</p><h1>@Model.Titulo</h1><p>@Model.Descricao</p><a class="button primary" asp-page="/Index">Voltar à visão geral</a></section>

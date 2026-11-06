@@ -1,0 +1,20 @@
+@page "{id:long}"
+@model QuestorDashboard.Pages.Lotes.DetalhesModel
+@{ var l = Model.Lote; ViewData["Title"] = $"Lote #{l.Id}"; }
+<a class="back-link" asp-page="/Lotes/Index">← Voltar aos lotes</a>
+<div class="page-heading"><div><p class="eyebrow">@Apresentacao.Texto(l.Tipo).ToUpperInvariant() · EMPRESA @l.CodigoEmpresa</p><h1>Lote #@l.Id<span class="accent">.</span></h1><p>Criado em @Apresentacao.Data(l.CriadoEm) · @(l.Finalizado ? "Finalizado em " + Apresentacao.Data(l.FinalizadoEm) : "Operação ainda em aberto")</p></div><div class="heading-actions"><span class="badge large @Apresentacao.Tom(l.Status)"><i></i>@Apresentacao.Texto(l.Status)</span><button class="button" data-refresh><svg><use href="#i-refresh"/></svg>Atualizar</button></div></div>
+<section class="detail-stats"><div><span>Gerados</span><strong>@l.Lancamentos</strong></div><div><span>Confirmados</span><strong class="text-success">@l.Integrados</strong></div><div><span>Recusados</span><strong>@l.Recusados</strong></div><div><span>Inconsistências</span><strong class="text-warning">@l.Inconsistencias</strong></div><div><span>Rateios</span><strong>@l.Rateios</strong></div></section>
+@if(!string.IsNullOrWhiteSpace(l.Erro)) { <div class="notice danger"><svg><use href="#i-alert"/></svg><div><strong>Observação do lote</strong><p class="preserve">@l.Erro</p></div></div> }
+@if(!l.Finalizado) { <div class="notice info"><svg><use href="#i-clock"/></svg><span>O Worker controla a retomada desta operação. Este painel não envia nem reenvia lançamentos.</span></div> }
+<section class="panel"><div class="panel-heading"><div><h2>Lançamentos do lote</h2><p>O vínculo com a origem é individual, pelo HASH_CHAVE</p></div><span class="badge neutral">@Model.Total registros</span></div><partial name="_Itens" model="Model.Itens" /><partial name="_Paginacao" model="Model" /></section>
+<section class="panel"><div class="panel-heading"><div><h2>Etapas e comunicação</h2><p>Requisições e respostas preservadas pelo integrador</p></div></div>
+<div class="timeline">
+@foreach(var t in Model.Tentativas) {
+<article class="timeline-item"><span class="timeline-dot"><svg><use href="#i-check"/></svg></span><div class="timeline-content"><div class="timeline-heading"><h3>@Apresentacao.Texto(t.Etapa) <span class="muted">· tentativa #@t.Id</span></h3><span class="badge @Apresentacao.Tom(t.Status)">@Apresentacao.Texto(t.Status)</span></div><div class="attempt-meta"><span>Preparada <strong>@Apresentacao.Data(t.CriadoEm)</strong></span><span>Enviada <strong>@Apresentacao.Data(t.EnviadoEm)</strong></span><span>Resposta <strong>@Apresentacao.Data(t.RespondidoEm)</strong></span><span>HTTP <strong>@(t.HttpStatusCode?.ToString() ?? "—")</strong></span></div>
+@if(t.SessaoExpirada) { <p class="text-warning">O retorno indicou sessão expirada.</p> }
+@if(!string.IsNullOrEmpty(t.Erro)) { <p class="inline-error preserve">@t.Erro</p> }
+<div class="attempt-actions"><a class="button compact" asp-page-handler="Conteudo" asp-route-id="@l.Id" asp-route-tentativaId="@t.Id" asp-route-tipo="requisicao">↓ Requisição JSON</a>@if(t.RespondidoEm.HasValue) { <a class="button compact" asp-page-handler="Conteudo" asp-route-id="@l.Id" asp-route-tentativaId="@t.Id" asp-route-tipo="resposta">↓ Resposta JSON</a> }</div></div></article>
+}
+@if(Model.Tentativas.Count == 0) { <div class="empty-state"><strong>Nenhum envio realizado</strong><p>O lote foi registrado sem uma tentativa de comunicação.</p></div> }
+</div></section>
+@if(!string.IsNullOrWhiteSpace(l.ValidacaoJson)) { <details class="panel raw-data"><summary>Detalhes da validação do lote</summary><pre>@l.ValidacaoJson</pre></details> }

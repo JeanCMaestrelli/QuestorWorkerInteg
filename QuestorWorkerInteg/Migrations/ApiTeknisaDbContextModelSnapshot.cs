@@ -490,6 +490,189 @@ namespace QuestorWorkerInteg.Migrations
 
                     b.ToView("app_v_historico_padrao", (string)null);
                 });
+
+            modelBuilder.Entity("QuestorWorkerInteg.Models.IntegracaoItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CdFilial")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Erro")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("HashChave")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("IdQuestor")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<long>("LoteId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NrLancCont")
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<int>("NumeroLinha")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HashChave");
+
+                    b.HasIndex("LoteId", "HashChave")
+                        .IsUnique();
+
+                    b.ToTable("APP_Q_Integracao_Item", (string)null);
+                });
+
+            modelBuilder.Entity("QuestorWorkerInteg.Models.IntegracaoLote", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("CodigoEmpresa")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Erro")
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("Finalizado")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("FinalizadoEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Inconsistencias")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Integrados")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Lancamentos")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rateios")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Recusados")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("ValidacaoJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodigoEmpresa", "Tipo", "Finalizado", "CriadoEm");
+
+                    b.ToTable("APP_Q_Integracao_Lote", (string)null);
+                });
+
+            modelBuilder.Entity("QuestorWorkerInteg.Models.IntegracaoTentativa", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("EnviadoEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Erro")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Etapa")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<int?>("HttpStatusCode")
+                        .HasColumnType("int");
+
+                    b.Property<long>("LoteId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Requisicao")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("RespondidoEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Resposta")
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("SessaoExpirada")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LoteId", "Etapa")
+                        .IsUnique();
+
+                    b.ToTable("APP_Q_Integracao_Tentativa", (string)null);
+                });
+
+            modelBuilder.Entity("QuestorWorkerInteg.Models.IntegracaoItem", b =>
+                {
+                    b.HasOne("QuestorWorkerInteg.Models.IntegracaoLote", null)
+                        .WithMany("Itens")
+                        .HasForeignKey("LoteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("QuestorWorkerInteg.Models.IntegracaoTentativa", b =>
+                {
+                    b.HasOne("QuestorWorkerInteg.Models.IntegracaoLote", null)
+                        .WithMany("Tentativas")
+                        .HasForeignKey("LoteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("QuestorWorkerInteg.Models.IntegracaoLote", b =>
+                {
+                    b.Navigation("Itens");
+
+                    b.Navigation("Tentativas");
+                });
 #pragma warning restore 612, 618
         }
     }

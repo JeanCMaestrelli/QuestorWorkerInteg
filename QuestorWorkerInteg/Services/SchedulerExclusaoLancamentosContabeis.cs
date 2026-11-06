@@ -78,6 +78,10 @@ public sealed class SchedulerExclusaoLancamentosContabeis : IDisposable
         {
             _logger.LogInformation("Exclusão interrompida pelo encerramento do worker.");
         }
+        catch (IntegracaoLoteException ex)
+        {
+            _logger.LogError("Lote {Lote}, operação {Tipo}: {Erro}", ex.LoteId, ex.Tipo, ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError("Falha na exclusão: {Erro}.", ex.GetBaseException().Message);

@@ -1,0 +1,6 @@
+@page
+@model QuestorDashboard.Pages.Lotes.IndexModel
+@{ ViewData["Title"] = "Lotes de integração"; ViewData["Statuses"] = new[] { "CONCLUIDO", "CONCLUIDO_COM_ERROS", "SEM_REGISTROS_APTOS", "PREPARADO", "ENVIANDO", "INTERVENCAO", "RESULTADO_INCERTO", "PENDENTE_BANCO", "NENHUM_EXCLUIDO" }; }
+<div class="page-heading"><div><p class="eyebrow">HISTÓRICO DE EXECUÇÕES</p><h1>Lotes de integração<span class="accent">.</span></h1><p>Do preparo ao retorno: consulte o caminho completo de cada lote.</p></div><div class="heading-actions"><label class="auto-refresh"><input type="checkbox" data-auto-refresh /> Atualizar a cada 30s</label><button class="button" data-refresh><svg><use href="#i-refresh"/></svg>Atualizar</button></div></div>
+<partial name="_Filtros" model="Model" />
+<section class="panel"><div class="panel-heading"><h2>Execuções encontradas</h2><span class="badge neutral">@Model.Total.ToString("N0") lotes</span></div><partial name="_Lotes" model="Model.Lotes" /><partial name="_Paginacao" model="Model" /></section>
